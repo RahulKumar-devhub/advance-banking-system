@@ -1,65 +1,52 @@
 # Advance Banking System
 
-A console-based banking system written in C++ using object-oriented programming. It lets a user register an account, log in with a PIN, deposit and withdraw money, check the balance, and view a mini-statement, with simple rule-based fraud alerts and file-based persistence.
+> ## 🌐 Live demo: https://rahulkumar-devhub.github.io/advance-banking-system/
+>
+> Open the link and click **"Open demo account"** (Account `1001`, PIN `1234`) — no setup, nothing to run.
+> It is a **demo only**: data lives in your browser's localStorage, no real bank or money is involved.
 
-## Features
+A banking system in two forms:
 
-- Register a new account (account number, name, PIN, initial balance)
-- PIN-based login
-- Deposit money
-- Withdraw money (with an insufficient-balance check)
-- Check balance / account details
-- Mini-statement showing the last 5 transactions for the account
-- Rule-based fraud alerts for:
+1. **Interactive web version** (`index.html`) — polished browser UI mirroring and extending the C++ original.
+2. **Original C++ console version** (`main.cpp`) — object-oriented, file-based persistence.
+
+![Advance Banking System web demo](https://rahulkumar-devhub.github.io/advance-banking-system/)
+
+## Web demo features
+
+- Create account (auto account number, 4-digit PIN, initial balance)
+- PIN login, with a prefilled demo account for instant trial
+- Deposit and withdraw (insufficient-balance check)
+- Transfer between accounts
+- Balance dashboard with a balance-over-transactions chart
+- Mini statement (latest transactions with timestamps)
+- Search accounts by number or name (balances stay hidden)
+- Rule-based fraud alerts, same rules as the C++ version:
   - large transactions (over ₹50,000)
-  - unusual withdrawals (over 80% of the balance)
-  - frequent recent transactions (3 or more among the last 5 transactions)
-- Accounts saved to `accounts.txt` and transactions saved to `transactions.txt` (file-based persistence)
+  - unusual amounts (over 80% of the balance)
+  - frequent recent transactions
+- Data persists in browser `localStorage`; responsive on mobile
 
-## Tech Stack
+## C++ version features
 
-- C++17
-- Object-oriented programming (classes for accounts and fraud detection)
-- File handling with `fstream`
+- Register / PIN login / deposit / withdraw / balance / mini-statement (last 5)
+- Fraud alerts (large, unusual, frequent transactions)
+- Accounts saved to `accounts.txt`, transactions to `transactions.txt`
 
-## How to Compile and Run
+## Tech
+
+- Web: HTML, CSS, vanilla JavaScript (no build step), Canvas chart, localStorage
+- Original: C++17, OOP (Account + FraudDetector classes), `fstream` file handling
+
+## Run the C++ version
 
 ```bash
 g++ -std=c++17 main.cpp -o banking
-./banking
+./banking        # Windows: banking.exe
 ```
 
-On Windows, run `banking.exe` instead of `./banking`.
+Sample flow: Register → account `1001`, name, PIN `1234`, balance `5000` → Login → Deposit / Withdraw / Balance / Mini Statement.
 
-## Sample Menu Flow
+## Honest note
 
-```text
-BANK SYSTEM
-1. Register
-2. Login
-3. Exit
-Enter choice: 1
-Enter Account No: 1001
-Enter Name: Rahul
-Set PIN: 1234
-Enter Initial Balance: 5000
- Account Created Successfully!
-
-BANK SYSTEM
-1. Register
-2. Login
-3. Exit
-Enter choice: 2
-Enter Account No: 1001
-Enter PIN: 1234
- Login Successful!
-
-1. Deposit
-2. Withdraw
-3. Check Balance
-4. Mini Statement
-5. Logout
-Enter choice: 1
-Enter amount: 1000
- Amount Deposited Successfully!
-```
+This is a learning project and demo. PINs are stored in plain text in the demo/local files, there is no real bank integration, and no real money moves. A production system would need hashed credentials, a server, a database, and regulated payment rails.
