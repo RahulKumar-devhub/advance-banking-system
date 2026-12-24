@@ -1,6 +1,5 @@
-// AdvanceBank API client — set API_BASE to the deployed backend (Render URL).
-// Empty string = Demo mode (localStorage only, clearly labelled in UI).
-window.ADVANCE_BANK_API_BASE = window.ADVANCE_BANK_API_BASE || '';
+// AdvanceBank API client — live backend on Render.
+window.ADVANCE_BANK_API_BASE = window.ADVANCE_BANK_API_BASE || 'https://advance-banking-api.onrender.com';
 window.AdvanceBankAPI = {
   get base() { return (window.ADVANCE_BANK_API_BASE || '').replace(/\/$/, ''); },
   get connected() { return !!this.base; },
