@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: advance-banking-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://rahulkumar-devhub.github.io
+      - key: ADMIN_EMAIL
+        value: admin@advancebank.in
+      - key: ADMIN_PASSWORD
+        sync: false

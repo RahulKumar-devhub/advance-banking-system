@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdvanceBank — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}body{background:#F6F6F8;color:#111}
+header{background:#0B0B10;color:#fff;padding:26px 28px 54px;border-radius:0 0 34px 34px}
+header .row{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:auto}
+.logo{display:flex;gap:12px;align-items:center;font-weight:900;font-size:20px}.logo .ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#FF2E63,#FF7A3D);display:grid;place-items:center;font-size:20px}
+.badge{background:#1D1D26;border:1px solid #333;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:700}.badge b{color:#FF5C8A}
+h1{max-width:1180px;margin:26px auto 4px;font-size:34px;letter-spacing:-.5px}header p{max-width:1180px;margin:auto;color:#A7A7B5;font-size:14px}
+main{max-width:1180px;margin:-34px auto 60px;padding:0 20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.stat{background:#fff;border-radius:24px;padding:20px;box-shadow:0 12px 34px rgba(10,10,30,.07)}
+.stat span{font-size:12px;font-weight:700;color:#8A8A96;text-transform:uppercase;letter-spacing:.6px}
+.stat b{display:block;font-size:29px;margin-top:7px;letter-spacing:-.5px}.stat.hot b{color:#FF2E63}
+.card{background:#fff;border-radius:26px;padding:24px;margin-top:18px;box-shadow:0 12px 34px rgba(10,10,30,.07)}
+.card h2{font-size:19px;margin-bottom:4px}.sub{color:#8A8A96;font-size:13px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:#8A8A96;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;padding:10px 8px;border-bottom:1px solid #EEE}
+td{padding:13px 8px;border-bottom:1px solid #F3F3F6;vertical-align:middle}.mono{font-family:'IBM Plex Mono',monospace;font-size:13px}
+.pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:11.5px;font-weight:800}.pill.on{background:#E6F8EE;color:#0B8A4B}.pill.off{background:#FFE7EE;color:#D81B60}.pill.flag{background:#FFF3E0;color:#E65100}
+button{border:0;cursor:pointer;font-weight:800;border-radius:99px;padding:9px 16px;font-size:13px}
+.btn-pink{background:linear-gradient(90deg,#FF2E63,#FF7A3D);color:#fff}.btn-ghost{background:#F1F1F5;color:#111}.btn-dark{background:#111;color:#fff}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#FF2E63,#FF7A3D);color:#fff;display:inline-grid;place-items:center;font-weight:900;margin-right:10px;vertical-align:middle}
+.green{color:#0B8A4B;font-weight:800}.red{color:#D81B60;font-weight:800}
+#login{max-width:430px;margin:70px auto;background:#fff;border-radius:28px;padding:32px;box-shadow:0 20px 50px rgba(10,10,30,.12)}
+#login h2{font-size:25px;margin-bottom:6px}label{font-size:12.5px;font-weight:800;color:#555;display:block;margin:16px 0 6px}
+input{width:100%;padding:14px 16px;border:1.5px solid #E6E6EC;border-radius:16px;font-size:15px;outline:none}input:focus{border-color:#FF2E63}
+#login .btn-pink{width:100%;padding:15px;margin-top:22px;font-size:15px}.msg{color:#D81B60;font-size:13px;margin-top:12px;font-weight:700}
+.drawer{position:fixed;inset:0;background:rgba(8,8,14,.55);display:none;place-items:end center;z-index:9}
+.sheet{background:#fff;width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:30px 30px 0 0;padding:28px}
+.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tabs button.active{background:#111;color:#fff}
+@media(max-width:640px){h1{font-size:27px}.hide-m{display:none}td,th{padding:11px 5px;font-size:13px}}
+</style></head><body>
+<div id="login">
+  <div class="logo" style="color:#111"><span class="ic" style="color:#fff">⌂</span>AdvanceBank</div>
+  <h2 style="margin-top:22px">Admin login</h2><p class="sub">Bank staff only. Customers use the main app.</p>
+  <label>Admin email</label><input id="aEmail" value="admin@advancebank.in" autocomplete="username">
+  <label>Password</label><input id="aPass" type="password" placeholder="Admin password" autocomplete="current-password">
+  <button class="btn-pink" onclick="adminLogin()">Open admin panel</button>
+  <button class="btn-ghost" style="width:100%;padding:13px;margin-top:10px" onclick="enterDemo()">View demo data</button>
+  <div class="msg" id="loginMsg"></div>
+</div>
+
+<div id="panel" class="hidden">
+<header><div class="row"><div class="logo"><span class="ic">⌂</span>AdvanceBank</div>
+<span class="badge" id="modeBadge"><b>DEMO</b> · sample data</span></div>
+<h1>Admin Panel</h1><p>Customers, accounts, transactions aur fraud alerts — sab ek jagah.</p></header>
+<main>
+  <section class="stats" id="stats"></section>
+  <div class="tabs">
+    <button class="btn-ghost active" onclick="showTab('customers',this)">Customers</button>
+    <button class="btn-ghost" onclick="showTab('txns',this)">Transactions</button>
+    <button class="btn-ghost" onclick="showTab('flagged',this)">Fraud alerts</button>
+    <button class="btn-ghost" onclick="location.href='index.html'">Customer app →</button>
+  </div>
+  <section class="card" id="tab-customers"><h2>Customers</h2><p class="sub">Customer par click karo — pura detail khulega.</p><div style="overflow:auto"><table id="custTable"></table></div></section>
+  <section class="card hidden" id="tab-txns"><h2>All transactions</h2><p class="sub">Latest first.</p><div style="overflow:auto"><table id="txTable"></table></div></section>
+  <section class="card hidden" id="tab-flagged"><h2>Flagged transactions</h2><p class="sub">Badi rakam, balance ka 80% se zyada, ya rapid transactions.</p><div style="overflow:auto"><table id="flagTable"></table></div></section>
+</main></div>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeDrawer()"><div class="sheet" id="sheet"></div></div>
+<script src="api-client.js"></script>
+<script>
+const API=window.ADVANCE_BANK_API_BASE||'';
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const fmtAcc=a=>String(a).replace(/(\d{4})(?=\d)/g,'$1 ');
+let customers=[
+ {id:'1',name:'Rahul Kumar',email:'rahul.demo@advancebank.in',customerId:'CUST100234',totalBalance:66031,accounts:[{id:'a1',accountNumber:'501002345678',type:'savings',balance:66031,status:'active'}]},
+ {id:'2',name:'Priya Sharma',email:'priya.demo@advancebank.in',customerId:'CUST100235',totalBalance:38450,accounts:[{id:'a2',accountNumber:'501098765432',type:'savings',balance:38450,status:'active'}]},
+ {id:'3',name:'Aman Verma',email:'aman.demo@advancebank.in',customerId:'CUST100236',totalBalance:9120,accounts:[{id:'a3',accountNumber:'501011223344',type:'current',balance:9120,status:'frozen'}]},
+];
+let txns=[
+ {customer:'Rahul Kumar',type:'deposit',amount:45000,narration:'Salary credit — NEFT',flagged:false,createdAt:Date.now()-864e5*3},
+ {customer:'Rahul Kumar',type:'transfer_out',amount:51000,narration:'Transfer to 501098765432',flagged:true,flagReasons:['large_transaction_over_50000'],createdAt:Date.now()-864e5},
+ {customer:'Priya Sharma',type:'deposit',amount:38450,narration:'Account opening deposit',flagged:false,createdAt:Date.now()-864e5*2},
+ {customer:'Aman Verma',type:'withdraw',amount:8000,narration:'ATM withdrawal',flagged:true,flagReasons:['over_80_percent_of_balance'],createdAt:Date.now()-36e5*5},
+];
+async function adminLogin(){
+  const email=document.getElementById('aEmail').value, password=document.getElementById('aPass').value;
+  if(!API){document.getElementById('loginMsg').textContent='Backend live nahi hai — abhi Demo data dekho, ya API URL set karo.';return;}
+  try{
+    const r=await fetch(API.replace(/\/$/,'')+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const d=await r.json(); if(!r.ok) throw new Error(d.error||'Login failed');
+    localStorage.setItem('advancebank_admin_token',d.token);
+    await loadFromApi(); enter(false);
+  }catch(e){document.getElementById('loginMsg').textContent=e.message;}
+}
+async function loadFromApi(){
+  const h={Authorization:'Bearer '+localStorage.getItem('advancebank_admin_token')};
+  const base=API.replace(/\/$/,'');
+  const [s,c,t]=await Promise.all([fetch(base+'/api/admin/stats',{headers:h}).then(r=>r.json()),
+    fetch(base+'/api/admin/customers',{headers:h}).then(r=>r.json()),
+    fetch(base+'/api/admin/transactions',{headers:h}).then(r=>r.json())]);
+  customers=c.customers; window._stats=s;
+  txns=t.transactions.map(x=>({...x,customer:x.account?.owner?.name||'—'}));
+}
+function enterDemo(){enter(true)}
+function enter(demo){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  document.getElementById('modeBadge').innerHTML=demo?'<b>DEMO</b> · sample data':'<b>LIVE</b> · backend connected';
+  render();
+  if(window.gsap)gsap.from('.stat,.card',{y:26,opacity:0,stagger:.07,duration:.6,ease:'power3.out'});
+}
+function render(){
+  const s=window._stats||{customers:customers.length,accounts:customers.reduce((n,c)=>n+c.accounts.length,0),
+    totalDeposits:customers.reduce((n,c)=>n+c.totalBalance,0),transactions:txns.length,
+    flaggedUnreviewed:txns.filter(t=>t.flagged).length};
+  document.getElementById('stats').innerHTML=
+    [['Customers',s.customers],['Accounts',s.accounts],['Total deposits',inr(s.totalDeposits)],['Transactions',s.transactions],['Fraud alerts',s.flaggedUnreviewed]]
+    .map(([k,v],i)=>`<div class="stat ${i===4?'hot':''}"><span>${k}</span><b>${v}</b></div>`).join('');
+  document.getElementById('custTable').innerHTML='<tr><th>Customer</th><th class="hide-m">Account</th><th>Balance</th><th>Status</th><th></th></tr>'+
+    customers.map(c=>{const a=c.accounts[0]||{};return `<tr><td><span class="avatar">${c.name[0]}</span><b>${c.name}</b><br><small style="color:#8A8A96">${c.customerId||''} · ${c.email}</small></td>
+    <td class="mono hide-m">${fmtAcc(a.accountNumber||'—')}</td><td><b>${inr(c.totalBalance)}</b></td>
+    <td><span class="pill ${a.status==='active'?'on':'off'}">${a.status||'—'}</span></td>
+    <td><button class="btn-ghost" onclick="openCustomer('${c.id}')">Detail</button></td></tr>`}).join('');
+  const row=t=>`<tr><td><b>${t.customer}</b><br><small style="color:#8A8A96">${t.narration||''}</small></td>
+    <td class="hide-m">${new Date(t.createdAt).toLocaleDateString('en-IN')}</td>
+    <td class="${String(t.type).includes('in')||t.type==='deposit'?'green':'red'}">${t.type==='deposit'||t.type==='transfer_in'?'+':'−'}${inr(t.amount)}</td>
+    <td>${t.flagged?'<span class="pill flag">Flagged</span>':'<span class="pill on">OK</span>'}</td></tr>`;
+  document.getElementById('txTable').innerHTML='<tr><th>Customer</th><th class="hide-m">Date</th><th>Amount</th><th>Status</th></tr>'+txns.map(row).join('');
+  document.getElementById('flagTable').innerHTML='<tr><th>Customer</th><th class="hide-m">Date</th><th>Amount</th><th>Reason</th></tr>'+
+    txns.filter(t=>t.flagged).map(t=>`<tr><td><b>${t.customer}</b><br><small style="color:#8A8A96">${t.narration||''}</small></td><td class="hide-m">${new Date(t.createdAt).toLocaleDateString('en-IN')}</td><td class="red">−${inr(t.amount)}</td><td><span class="pill flag">${(t.flagReasons||[]).join(', ')}</span></td></tr>`).join('');
+}
+function showTab(name,btn){
+  ['customers','txns','flagged'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hidden',t!==name));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+}
+function openCustomer(id){
+  const c=customers.find(x=>String(x.id)===String(id)); if(!c)return;
+  const a=c.accounts[0]||{};
+  document.getElementById('sheet').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:start">
+    <div><span class="avatar" style="width:52px;height:52px;font-size:20px">${c.name[0]}</span>
+    <h2 style="display:inline-block;vertical-align:middle">${c.name}<br><small style="color:#8A8A96;font-size:13px">${c.customerId||''} · ${c.email}</small></h2></div>
+    <button class="btn-ghost" onclick="closeDrawer()">✕</button></div>
+    <div class="card" style="box-shadow:none;background:#F8F8FA"><p class="sub">Account <span class="mono">${fmtAcc(a.accountNumber||'—')}</span> · ${a.type||''} · IFSC ADVB0001234</p>
+    <b style="font-size:30px">${inr(a.balance||0)}</b> <span class="pill ${a.status==='active'?'on':'off'}">${a.status||''}</span>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+    ${a.status==='active'?`<button class="btn-pink" onclick="setStatus('${c.id}','frozen')">Freeze account</button>`
+      :`<button class="btn-dark" onclick="setStatus('${c.id}','active')">Unfreeze account</button>`}</div></div>
+    <h3 style="margin:18px 0 8px">Transactions</h3>
+    ${txns.filter(t=>t.customer===c.name).map(t=>`<p style="padding:10px 0;border-bottom:1px solid #F0F0F4"><b>${t.narration}</b>
+      <span style="float:right" class="${t.type==='deposit'?'green':'red'}">${t.type==='deposit'?'+':'−'}${inr(t.amount)}</span></p>`).join('')||'<p class="sub">No transactions</p>'}`;
+  document.getElementById('drawer').style.display='grid';
+}
+async function setStatus(customerId,status){
+  const c=customers.find(x=>String(x.id)===String(customerId)); const a=c.accounts[0];
+  if(API&&localStorage.getItem('advancebank_admin_token')){
+    await fetch(API.replace(/\/$/,'')+'/api/admin/accounts/'+a.id+'/'+(status==='frozen'?'freeze':'unfreeze'),
+      {method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('advancebank_admin_token')}});
+  }
+  a.status=status; render(); openCustomer(customerId);
+}
+function closeDrawer(){document.getElementById('drawer').style.display='none'}
+</script></body></html>

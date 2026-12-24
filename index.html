@@ -412,7 +412,7 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,
     </section>
 
     <p class="foot">AdvanceBank — web version of the C++ Advance Banking System by Rahul Kumar.<br>
-    Demo only: account, card and IFSC numbers are illustrative; data lives in your browser, no real bank or money.</p>
+    Demo mode: data lives in your browser, no real bank or money. Connect the backend (api-client.js) for server data. Admin: <a href="admin.html" style="color:inherit;font-weight:700">admin.html</a></p>
   </main>
 </div>
 
@@ -426,6 +426,7 @@ input:focus{outline:none;border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,
 </nav>
 <div class="toast" id="toast"></div>
 
+<script src="api-client.js"></script>
 <script>
 const KEY='advanceBankV2';
 const DEMO_ACC='501002345678', DEMO2_ACC='501098765432';
@@ -484,12 +485,33 @@ function authTab(which){
   clearMsg('authMsg');
 }
 function quickLogin(){$('lAcc').value=fmtAcc(DEMO_ACC);$('lPin').value='1234';login()}
-function login(){
-  const acc=digits($('lAcc').value);
+async function login(){
+  const acc=digits($('lAcc').value),pin=$('lPin').value.trim();
   if(acc.length!==12)return msg('authMsg','Account number must be 12 digits — for example '+fmtAcc(DEMO_ACC)+'.');
-  const a=db.accounts.find(x=>x.accNo===acc&&x.pin===$('lPin').value.trim());
+  if(window.AdvanceBankAPI&&AdvanceBankAPI.connected){
+    try{
+      const r=await AdvanceBankAPI.login(acc,pin);
+      localStorage.setItem('advancebank_token',r.token);
+      current={accNo:r.account.accountNumber,name:r.user.name,pin,balance:r.account.balance,
+        custId:r.user.customerId||'',card:r.account.cardLast4||acc.slice(-4),
+        type:(r.account.type||'savings').replace(/^./,c=>c.toUpperCase())};
+      await syncFromServer();onLogin();toast('Connected to bank server');return;
+    }catch(e){return msg('authMsg',e.message)}
+  }
+  const a=db.accounts.find(x=>x.accNo===acc&&x.pin===pin);
   if(!a)return msg('authMsg','Invalid account number or PIN. Try the demo account below.');
   current=a;onLogin();
+}
+async function syncFromServer(){
+  try{
+    const st=await AdvanceBankAPI.statement();
+    current.balance=st.account.balance;
+    db.tx=db.tx.filter(t=>t.accNo!==current.accNo).concat(st.transactions.map(t=>({
+      accNo:current.accNo,narration:t.narration,amount:t.amount,
+      credit:['deposit','transfer_in','interest'].includes(t.type),
+      ref:t.reference,date:new Date(t.createdAt).toLocaleDateString('en-IN'),
+      ts:new Date(t.createdAt).getTime(),balanceAfter:t.balanceAfter})));
+  }catch(e){}
 }
 function register(){
   const name=$('rName').value.trim(),pin=$('rPin').value.trim(),bal=parseFloat($('rBal').value||0);
@@ -568,10 +590,28 @@ function post(acc,narration,amount,credit,prefix){
   db.tx.push({accNo:acc.accNo,narration,amount,credit,ref:refNo(prefix),
     date:dstr(0),ts:Date.now(),balanceAfter:acc.balance});
 }
-function pay(){
+async function pay(){
   if(!current)return go('login');
   const amount=parseFloat($('amt').value);
   if(!amount||amount<=0)return msg('payMsg','Enter a valid amount.');
+  if(window.AdvanceBankAPI&&AdvanceBankAPI.connected){
+    try{
+      let r;
+      if(payMode==='deposit')r=await AdvanceBankAPI.deposit(amount);
+      else if(payMode==='withdraw')r=await AdvanceBankAPI.withdraw(amount);
+      else{
+        const acc=digits($('tAcc').value);
+        if(acc.length!==12)return msg('payMsg','Beneficiary account number must be 12 digits.');
+        r=await AdvanceBankAPI.transfer(acc,amount);
+      }
+      await syncFromServer();save();
+      const warn=r.fraudAlert?'Fraud alert: '+r.fraudAlert.join(' · ')+'.':'';
+      msg('payMsg','Done. New balance '+inr(current.balance)+'.'+(warn?' '+warn:''),warn?'warn':'ok');
+      toast(warn?'Done — fraud alert raised':'Transaction successful');
+      $('amt').value='';renderAll();
+    }catch(e){msg('payMsg',e.message)}
+    return;
+  }
   const before=current.balance;let done='';
   if(payMode==='deposit'){
     post(current,'CASH DEP · Branch deposit — Chandigarh',amount,true,'DEP');
