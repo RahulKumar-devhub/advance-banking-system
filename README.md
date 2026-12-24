@@ -10,6 +10,14 @@ A banking system in two forms, by **Rahul Kumar**:
 1. **Interactive web version** (`index.html`) — VeloBank-style dashboard: black header, stacked gradient cards, GSAP animation mirroring and extending the C++ original.
 2. **C++ console version** (`main.cpp`) — clean OOP design, file-based persistence, compiled and tested with `g++ -std=c++17`.
 
+## Screenshots
+
+![Customer dashboard](docs/screenshots/home.png)
+
+![Mobile](docs/screenshots/mobile.png)
+
+![Admin panel](docs/screenshots/admin.png)
+
 ## Web demo features
 
 - Black header with greeting, hide/show balance and copy-account chip
