@@ -57,7 +57,7 @@ std::string toLower(std::string s) {
 }
 
 // Salted hash for the PIN (demo-grade; see note at the top).
-std::string hashPin(const std::string& pin, int accNo) {
+std::string hashPin(const std::string& pin, long long accNo) {
     std::size_t h = std::hash<std::string>{}(
         "advancebank$" + std::to_string(accNo) + "$" + pin);
     std::ostringstream os;
@@ -94,6 +94,34 @@ bool readInt(const std::string& prompt, int& out) {
     }
 }
 
+// Read a 12-digit account number (spaces allowed, e.g. 5010 0234 5678).
+bool readAccNo(const std::string& prompt, long long& out) {
+    std::string s;
+    while (true) {
+        if (!readLine(prompt, s)) return false;
+        std::string d;
+        for (char c : s) if (c != ' ' && c != '-') d += c;
+        if (d.size() == 12 &&
+            std::all_of(d.begin(), d.end(),
+                        [](unsigned char c) { return std::isdigit(c); })) {
+            out = std::stoll(d);
+            return true;
+        }
+        std::cout << "  Account number must be 12 digits "
+                     "(e.g. 5010 0234 5678).\n";
+    }
+}
+
+// 501002345678 -> "5010 0234 5678"
+std::string fmtAcc(long long accNo) {
+    std::string d = std::to_string(accNo), out;
+    for (std::size_t i = 0; i < d.size(); ++i) {
+        if (i && i % 4 == 0) out += ' ';
+        out += d[i];
+    }
+    return out;
+}
+
 bool readAmount(const std::string& prompt, double& out) {
     std::string s;
     while (true) {
@@ -128,12 +156,12 @@ struct Transaction {
 
 class Account {
 public:
-    Account(int accNo, std::string name, AccountType type,
+    Account(long long accNo, std::string name, AccountType type,
             std::string pinHash, double balance)
         : accNo_(accNo), name_(std::move(name)), type_(type),
           pinHash_(std::move(pinHash)), balance_(balance) {}
 
-    int accNo() const { return accNo_; }
+    long long accNo() const { return accNo_; }
     const std::string& name() const { return name_; }
     AccountType type() const { return type_; }
     double balance() const { return balance_; }
@@ -168,7 +196,7 @@ public:
     const std::string& pinHash() const { return pinHash_; }
 
 private:
-    int accNo_;
+    long long accNo_;
     std::string name_;
     AccountType type_;
     std::string pinHash_;
@@ -180,7 +208,7 @@ class Bank {
 public:
     explicit Bank(std::string file) : file_(std::move(file)) { load(); }
 
-    Account* find(int accNo) {
+    Account* find(long long accNo) {
         for (auto& a : accounts_)
             if (a.accNo() == accNo) return &a;
         return nullptr;
@@ -188,7 +216,7 @@ public:
 
     Account& createAccount(const std::string& name, AccountType type,
                            const std::string& pin, double initial) {
-        int accNo = nextAccNo_++;
+        long long accNo = nextAccNo_++;
         accounts_.emplace_back(accNo, name, type, hashPin(pin, accNo), 0);
         Account& a = accounts_.back();
         if (initial > 0) a.addTransaction("Initial deposit", initial, true);
@@ -237,12 +265,12 @@ private:
             auto parts = split(row);
             if (parts.size() >= 6 && parts[0] == "A") {
                 accounts_.emplace_back(
-                    std::stoi(parts[1]), parts[2],
+                    std::stoll(parts[1]), parts[2],
                     parts[3] == "0" ? AccountType::Savings
                                     : AccountType::Current,
                     parts[4], std::stod(parts[5]));
             } else if (parts.size() >= 7 && parts[0] == "T") {
-                if (Account* a = find(std::stoi(parts[1])))
+                if (Account* a = find(std::stoll(parts[1])))
                     a->restoreHistory({parts[2], parts[3],
                                        std::stod(parts[4]),
                                        std::stod(parts[5]),
@@ -264,21 +292,24 @@ private:
     }
 
     void seedDemo() {
-        accounts_.emplace_back(1001, "Rahul Kumar (Demo)",
-                               AccountType::Savings, hashPin("1234", 1001), 0);
-        accounts_.back().addTransaction("Deposit", 20000, true);
-        accounts_.back().addTransaction("Withdraw", 1500, false);
-        accounts_.back().addTransaction("Deposit", 6000, true);
-        accounts_.emplace_back(1002, "Priya Sharma (Demo)",
-                               AccountType::Current, hashPin("4321", 1002), 0);
-        accounts_.back().addTransaction("Initial deposit", 18000, true);
-        nextAccNo_ = 1003;
+        accounts_.emplace_back(501002345678LL, "Rahul Kumar (Demo)",
+                               AccountType::Savings,
+                               hashPin("1234", 501002345678LL), 0);
+        accounts_.back().addTransaction("NEFT CR Opening deposit", 25000, true);
+        accounts_.back().addTransaction("SALARY CR Chandigarh University", 52000, true);
+        accounts_.back().addTransaction("UPI DR House rent Sector 15", 12000, false);
+        accounts_.back().addTransaction("ATM WDL Sector 17 Chandigarh", 5000, false);
+        accounts_.emplace_back(501098765432LL, "Priya Sharma (Demo)",
+                               AccountType::Savings,
+                               hashPin("4321", 501098765432LL), 0);
+        accounts_.back().addTransaction("NEFT CR Opening deposit", 48250, true);
+        nextAccNo_ = 501002345680LL;
         save();
     }
 
     std::string file_;
     std::vector<Account> accounts_;
-    int nextAccNo_ = 1001;
+    long long nextAccNo_ = 501002345680LL;
     int fraudAlerts_ = 0;
 };
 
@@ -377,8 +408,9 @@ bool accountSession(Bank& bank, Account& acc) {
                 break;
             }
             case 3: {
-                int toNo;
-                if (!readInt("  Receiver account no.: ", toNo)) return false;
+                long long toNo;
+                if (!readAccNo("  Receiver account no. (12-digit): ", toNo))
+                    return false;
                 Account* to = bank.find(toNo);
                 if (!to) { std::cout << "  Receiver not found.\n"; break; }
                 if (to->accNo() == acc.accNo()) {
@@ -438,7 +470,8 @@ int main() {
     std::cout << "        A D V A N C E   B A N K I N G   S Y S T E M\n"
               << "        by Rahul Kumar  |  C++17 console edition\n";
     line('=');
-    std::cout << "  Demo account: 1001 / PIN 1234   (Priya: 1002 / 4321)\n";
+    std::cout << "  Demo account: 5010 0234 5678 / PIN 1234\n"
+              << "  (Priya Sharma: 5010 9876 5432 / PIN 4321)\n";
 
     while (true) {
         std::cout << "\n  1. Login\n  2. Create account\n"
@@ -447,9 +480,9 @@ int main() {
         if (!readInt("  Choose (1-4): ", choice)) break;
 
         if (choice == 1) {
-            int accNo;
+            long long accNo;
             std::string pin;
-            if (!readInt("  Account number: ", accNo)) break;
+            if (!readAccNo("  Account number (12-digit): ", accNo)) break;
             if (!readLine("  PIN: ", pin)) break;
             Account* acc = bank.find(accNo);
             if (!acc || !acc->checkPin(pin)) {
@@ -481,7 +514,8 @@ int main() {
                 pin, initial);
             line();
             std::cout << "  Account created successfully!\n"
-                      << "  Account number : " << acc.accNo() << "\n"
+                      << "  Account number : " << fmtAcc(acc.accNo()) << "\n"
+                      << "  IFSC           : ADVB0001234\n"
                       << "  Name           : " << acc.name() << "\n"
                       << "  Type           : " << typeName(acc.type())
                       << "\n  Balance        : " << money(acc.balance())
