@@ -3,125 +3,316 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Advance Banking System — Live Demo</title>
-<meta name="description" content="Interactive web demo of Rahul Kumar's C++ Advance Banking System: create account, PIN login, deposit, withdraw, transfer, statement, fraud alerts.">
+<title>AdvanceBank — Advance Banking System</title>
+<meta name="description" content="Interactive web version of Rahul Kumar's C++ Advance Banking System: account, PIN login, deposit, withdraw, transfer, statement, fraud alerts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,system-ui,sans-serif;background:#F2F6FA;color:#0E2233;min-height:100vh}
-.top{background:#0A2540;color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.logo{font-weight:900;font-size:20px}.logo span{color:#2DD4BF}
-.demo{background:#F59E0B;color:#111;font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px}
-.wrap{max-width:1120px;margin:0 auto;padding:26px 18px 50px}
-.hero{background:linear-gradient(120deg,#0A2540,#0E5A5A);color:#fff;border-radius:24px;padding:34px 30px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-.hero h1{font-size:34px;line-height:1.12;font-weight:900}
-.hero p{color:#C7E8E2;margin-top:10px;max-width:560px;font-size:15.5px}
-.card{background:#fff;border:1px solid #DCE6EF;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(10,37,64,.06)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
-h2{font-size:18px;margin-bottom:14px}
-label{font-size:12.5px;font-weight:700;color:#5B7186;display:block;margin:12px 0 6px}
-input,select{width:100%;padding:12px 14px;border:1.5px solid #D5E1EC;border-radius:12px;font:inherit;font-size:14.5px;background:#FBFDFE}
-input:focus{outline:2px solid #0E7C6B;border-color:transparent}
-.btn{background:#0E7C6B;color:#fff;border:0;font-weight:800;padding:13px 20px;border-radius:999px;cursor:pointer;font:inherit;width:100%;margin-top:16px}
-.btn:hover{background:#0A6355}.btn.alt{background:#0A2540}.btn.ghost{background:#EAF2F8;color:#0A2540}
-.balance{font-size:40px;font-weight:900;color:#0A2540}
-.muted{color:#6B8095;font-size:13.5px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #EEF3F8;font-size:14px}
-.pos{color:#0E7C6B;font-weight:800}.neg{color:#DC2626;font-weight:800}
-.alert{background:#FFF7E6;border:1px solid #F5C66B;color:#7A4A00;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:12px;display:none}
-.ok{background:#E7F7F2;border-color:#8FD8C4;color:#075E4D}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.tab{padding:8px 16px;border-radius:999px;border:1.5px solid #D5E1EC;background:#fff;font-weight:700;cursor:pointer;font:inherit;font-size:13.5px}
-.tab.on{background:#0A2540;color:#fff;border-color:#0A2540}
-canvas{width:100%;height:180px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
-.kpi{background:#fff;border:1px solid #DCE6EF;border-radius:16px;padding:16px}
-.kpi b{font-size:22px;display:block;color:#0A2540}
-.foot{text-align:center;color:#7A8FA3;font-size:13px;margin-top:28px}
-@media(max-width:640px){.hero h1{font-size:27px}.balance{font-size:32px}}
+:root{--ink:#0B1F3A;--muted:#64748B;--line:#E6EBF2;--bg:#F5F7FB;--blue:#2563EB;--teal:#0D9488;--green:#059669;--red:#DC2626;--amber:#D97706;--card:#fff;--shadow:0 1px 2px rgba(11,31,58,.05),0 12px 32px -12px rgba(11,31,58,.12)}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}input{font:inherit}
+svg{display:block}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+/* ---------- Sidebar ---------- */
+.side{background:#fff;border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:11px;padding:2px 8px 22px}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#1D4ED8,#0D9488);display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px -6px rgba(37,99,235,.55)}
+.logo b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.logo small{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;border:0;background:none;width:100%;text-align:left;font-size:14.5px;font-weight:600;color:#475569;transition:.18s}
+.nav-item svg{width:19px;height:19px;flex:none}
+.nav-item:hover{background:#F1F5F9;color:var(--ink)}
+.nav-item.on{background:#EFF6FF;color:var(--blue)}
+.side-foot{margin-top:auto;background:#F8FAFC;border:1px solid var(--line);border-radius:16px;padding:16px}
+.side-foot b{font-size:13.5px}
+.side-foot p{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:5px}
+.demo-pill{display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:800;letter-spacing:.05em;padding:4px 10px;border-radius:999px;margin-bottom:9px}
+/* ---------- Main ---------- */
+.main{padding:30px 34px 56px;max-width:1180px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.topbar h1{font-size:26px;font-weight:800;letter-spacing:-.025em}
+.topbar p{color:var(--muted);font-size:14px;margin-top:3px}
+.user-chip{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 16px 6px 6px;box-shadow:var(--shadow)}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2563EB,#0D9488);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.user-chip b{font-size:13.5px;display:block;line-height:1.2}
+.user-chip span{font-size:12px;color:var(--muted)}
+.view{display:none;animation:rise .35s ease both}
+.view.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* ---------- Balance card ---------- */
+.balance-card{position:relative;overflow:hidden;border-radius:24px;padding:30px 32px;color:#fff;background:linear-gradient(120deg,#1E3A8A 0%,#1D4ED8 45%,#0D9488 115%);box-shadow:0 24px 44px -18px rgba(29,78,216,.55)}
+.balance-card::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.09);right:-140px;top:-210px}
+.balance-card::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;border:1.5px solid rgba(255,255,255,.16);right:40px;bottom:-170px}
+.bc-label{font-size:13px;font-weight:600;color:#BFDBFE;letter-spacing:.03em;display:flex;align-items:center;gap:8px}
+.bc-amount{font-size:46px;font-weight:800;letter-spacing:-.03em;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.bc-sub{color:#DBEAFE;font-size:14px}
+.bc-row{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;position:relative;z-index:1}
+.bc-meta{display:flex;gap:34px;margin-top:26px;position:relative;z-index:1;flex-wrap:wrap}
+.bc-meta small{display:block;font-size:11px;font-weight:700;letter-spacing:.09em;color:#93C5FD;text-transform:uppercase}
+.bc-meta b{font-size:15.5px;font-weight:700;letter-spacing:.02em}
+.chip{width:44px;height:32px;border-radius:7px;background:linear-gradient(135deg,#FDE68A,#F59E0B);position:relative}
+.chip::after{content:"";position:absolute;inset:8px 6px;border:1.5px solid rgba(146,64,14,.45);border-radius:4px}
+/* ---------- Quick actions ---------- */
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.action{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px;text-align:left;box-shadow:var(--shadow);transition:.18s}
+.action:hover{transform:translateY(-3px);border-color:#C7D7F5}
+.action .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;margin-bottom:12px}
+.action .ic svg{width:20px;height:20px}
+.action b{font-size:14.5px;display:block}
+.action span{font-size:12.5px;color:var(--muted)}
+.ic-blue{background:#EFF6FF;color:var(--blue)}.ic-teal{background:#F0FDF9;color:var(--teal)}.ic-amber{background:#FFFBEB;color:var(--amber)}.ic-violet{background:#F5F3FF;color:#7C3AED}
+/* ---------- Cards / grid ---------- */
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+.card h2{font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.card .sub{font-size:13px;color:var(--muted);margin-top:3px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.link-btn{background:none;border:0;color:var(--blue);font-weight:700;font-size:13.5px}
+/* transactions */
+.tx{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #F1F5F9}
+.tx:last-child{border-bottom:0}
+.tx-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none}
+.tx-ic svg{width:18px;height:18px}
+.tx-main{flex:1;min-width:0}
+.tx-main b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-main span{font-size:12.5px;color:var(--muted)}
+.tx-amt{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.tx-amt small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.empty{text-align:center;padding:34px 10px;color:var(--muted);font-size:14px}
+/* stats */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #F1F5F9;font-size:14px}
+.stat-row:last-child{border-bottom:0}
+.stat-row span{color:var(--muted);font-weight:500}
+.stat-row b{font-variant-numeric:tabular-nums}
+/* forms */
+label{font-size:12.5px;font-weight:700;color:#475569;display:block;margin:16px 0 7px}
+input{width:100%;padding:13px 15px;border:1.5px solid #DCE4EF;border-radius:13px;font-size:15px;background:#FBFCFE;transition:.15s;color:var(--ink)}
+input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.12);background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--blue);color:#fff;border:0;font-weight:700;font-size:15px;padding:14px 22px;border-radius:13px;width:100%;margin-top:20px;transition:.18s;box-shadow:0 10px 22px -10px rgba(37,99,235,.65)}
+.btn:hover{background:#1D4ED8;transform:translateY(-1px)}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:#F1F5F9;color:var(--ink);box-shadow:none}
+.btn.ghost:hover{background:#E2E8F0}
+.btn.teal{background:var(--teal);box-shadow:0 10px 22px -10px rgba(13,148,136,.65)}
+.btn.teal:hover{background:#0F766E}
+.seg{display:flex;background:#F1F5F9;border-radius:13px;padding:4px;gap:4px;margin-bottom:6px}
+.seg button{flex:1;border:0;background:none;padding:10px;border-radius:10px;font-weight:700;font-size:13.5px;color:#64748B;transition:.15s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(11,31,58,.1)}
+.msg{display:none;border-radius:13px;padding:13px 15px;font-size:13.5px;line-height:1.55;margin-top:16px;font-weight:500}
+.msg.err{display:block;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B}
+.msg.ok{display:block;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}
+.msg.warn{display:block;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+.quick-amt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.quick-amt button{border:1.5px solid #DCE4EF;background:#fff;border-radius:999px;padding:7px 15px;font-weight:700;font-size:13px;color:#475569;transition:.15s}
+.quick-amt button:hover{border-color:var(--blue);color:var(--blue)}
+/* login */
+.login-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:stretch}
+.login-hero{border-radius:24px;padding:38px 36px;color:#fff;background:linear-gradient(135deg,#1E3A8A,#1D4ED8 55%,#0D9488);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.login-hero::after{content:"";position:absolute;width:380px;height:380px;border-radius:50%;background:rgba(255,255,255,.08);right:-150px;bottom:-190px}
+.login-hero h2{font-size:33px;font-weight:800;letter-spacing:-.025em;line-height:1.15;position:relative;z-index:1}
+.login-hero p{color:#DBEAFE;font-size:15px;line-height:1.65;margin-top:14px;max-width:420px;position:relative;z-index:1}
+.feat{display:flex;gap:12px;align-items:flex-start;margin-top:20px;position:relative;z-index:1}
+.feat .ic{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.feat .ic svg{width:17px;height:17px}
+.feat b{font-size:14.5px;display:block}
+.feat span{font-size:13px;color:#BFDBFE}
+.demo-box{background:#EFF6FF;border:1.5px dashed #93C5FD;border-radius:16px;padding:16px 18px;margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.demo-box b{font-size:14.5px}.demo-box span{font-size:13px;color:var(--muted);display:block;margin-top:2px}
+.demo-box .btn{width:auto;margin:0;padding:11px 18px;font-size:14px}
+.search-hit{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #F1F5F9}
+.search-hit:last-child{border-bottom:0}
+.foot{text-align:center;color:#94A3B8;font-size:12.5px;margin-top:34px;line-height:1.7}
+.hidden{display:none!important}
+@media(max-width:920px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;align-items:center;padding:14px 16px;overflow-x:auto}
+  .logo{padding:0 10px 0 0}.logo small{display:none}
+  .nav-item{width:auto;white-space:nowrap;padding:9px 13px}
+  .nav-item span{display:none}
+  .nav-item svg{width:21px;height:21px}
+  .side-foot{display:none}
+  .main{padding:20px 16px 44px}
+  .grid,.login-wrap{grid-template-columns:1fr}
+  .actions{grid-template-columns:repeat(2,1fr)}
+  .bc-amount{font-size:36px}
+  .topbar h1{font-size:22px}
+}
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">Advance<span>Bank</span></div><span class="demo">DEMO — no real money / bank</span></div>
-<div class="wrap">
-  <section class="hero">
-    <div>
-      <h1>Banking, right in your browser.</h1>
-      <p>Interactive web version of my C++ Advance Banking System — create an account, log in with PIN, deposit, withdraw, transfer, see your statement, with rule-based fraud alerts.</p>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21v-9M9.5 21v-9M14.5 21v-9M19 21v-9"/><path d="m2 10 10-6 10 6z"/></svg></div>
+      <div><b>AdvanceBank</b><small>ADVANCE BANKING SYSTEM</small></div>
     </div>
-    <div class="card" style="min-width:260px">
-      <div class="muted">Try instantly — demo account</div>
-      <div style="font-weight:800;margin-top:6px">Account: 1001 · PIN: 1234</div>
-      <button class="btn" onclick="quickLogin()">Open demo account →</button>
+    <button class="nav-item on" data-nav="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></button>
+    <button class="nav-item" data-nav="transfer" onclick="go('transfer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg><span>Payments</span></button>
+    <button class="nav-item" data-nav="statement" onclick="go('statement')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg><span>Statement</span></button>
+    <button class="nav-item" data-nav="search" onclick="go('search')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Search account</span></button>
+    <button class="nav-item hidden" id="navLogout" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>Logout</span></button>
+    <div class="side-foot">
+      <span class="demo-pill">DEMO</span>
+      <b>No real money, no real bank</b>
+      <p>Web version of the C++ Advance Banking System. Data stays in your browser (localStorage).</p>
     </div>
-  </section>
+  </aside>
 
-  <div class="kpis">
-    <div class="kpi"><b id="kAccounts">0</b><span class="muted">Accounts (this browser)</span></div>
-    <div class="kpi"><b id="kTx">0</b><span class="muted">Transactions</span></div>
-    <div class="kpi"><b id="kAlerts">0</b><span class="muted">Fraud alerts</span></div>
-    <div class="kpi"><b>localStorage</b><span class="muted">Data stays on your device</span></div>
-  </div>
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Welcome to AdvanceBank</h1><p id="pageSub">Your money, organised beautifully.</p></div>
+      <div class="user-chip hidden" id="userChip"><div class="avatar" id="avatar">R</div><div><b id="chipName">—</b><span id="chipAcc">—</span></div></div>
+    </div>
 
-  <div class="grid">
-    <section class="card" id="authCard">
-      <h2 id="authTitle">Login</h2>
-      <div class="tabs">
-        <button class="tab on" id="tabLogin" onclick="showAuth('login')">Login</button>
-        <button class="tab" id="tabReg" onclick="showAuth('reg')">Create account</button>
-        <button class="tab" id="tabSearch" onclick="showAuth('search')">Search account</button>
-      </div>
-      <div id="loginForm">
-        <label>Account number</label><input id="lAcc" inputmode="numeric" placeholder="1001">
-        <label>PIN</label><input id="lPin" type="password" inputmode="numeric" placeholder="1234">
-        <button class="btn" onclick="login()">Login</button>
-      </div>
-      <div id="regForm" style="display:none">
-        <label>Full name</label><input id="rName" placeholder="Your name">
-        <label>Set 4-digit PIN</label><input id="rPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
-        <label>Initial balance (₹)</label><input id="rBal" type="number" min="0" placeholder="5000">
-        <button class="btn" onclick="register()">Create account</button>
-      </div>
-      <div id="searchForm" style="display:none">
-        <label>Search by account no. or name</label><input id="sQ" placeholder="e.g. 1001 or Rahul" oninput="searchAccounts()">
-        <div id="searchOut" style="margin-top:10px"></div>
-      </div>
-      <div class="alert" id="authMsg"></div>
-    </section>
-
-    <section class="card" id="dashCard">
-      <h2>Account dashboard</h2>
-      <div id="dashEmpty" class="muted">Login to see balance, transfer money and view your statement. Demo account is prefilled above.</div>
-      <div id="dash" style="display:none">
-        <div class="muted" id="dName"></div>
-        <div class="balance" id="dBal">₹0</div>
-        <div class="muted" id="dAcc"></div>
-        <label>Amount (₹)</label><input id="amt" type="number" min="1" placeholder="1000">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <button class="btn" onclick="transact('Deposit')">Deposit</button>
-          <button class="btn alt" onclick="transact('Withdraw')">Withdraw</button>
+    <!-- LOGIN VIEW -->
+    <section class="view on" id="view-login">
+      <div class="login-wrap">
+        <div class="login-hero">
+          <h2>Banking that feels effortless.</h2>
+          <p>Create an account, log in with your PIN, deposit, withdraw and transfer — with a live statement, balance chart and rule-based fraud alerts.</p>
+          <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><div><b>Fraud alerts built in</b><span>Large, unusual or frequent transactions are flagged instantly.</span></div></div>
+          <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></div><div><b>Statement &amp; balance chart</b><span>Every rupee tracked, credit in green, debit in red.</span></div></div>
+          <div class="feat"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></div><div><b>Instant transfers</b><span>Send money to any account in this demo, in one tap.</span></div></div>
         </div>
-        <label>Transfer to account no.</label><input id="tAcc" inputmode="numeric" placeholder="e.g. 1002">
-        <button class="btn ghost" onclick="transfer()">Transfer amount above →</button>
-        <div class="alert" id="dashMsg"></div>
-        <button class="btn ghost" onclick="logout()">Logout</button>
+        <div class="card">
+          <div class="seg">
+            <button id="segLogin" class="on" onclick="authTab('login')">Login</button>
+            <button id="segReg" onclick="authTab('reg')">Create account</button>
+          </div>
+          <div id="loginForm">
+            <label>Account number</label>
+            <input id="lAcc" inputmode="numeric" placeholder="e.g. 1001" autocomplete="off">
+            <label>PIN</label>
+            <input id="lPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+            <button class="btn" onclick="login()">Login securely</button>
+            <div class="demo-box">
+              <div><b>Try the demo account</b><span>Account 1001 · PIN 1234 · ₹24,500</span></div>
+              <button class="btn teal" onclick="quickLogin()">Open demo</button>
+            </div>
+          </div>
+          <div id="regForm" class="hidden">
+            <label>Full name</label>
+            <input id="rName" type="text" placeholder="Your name" autocomplete="off">
+            <label>Set a 4-digit PIN</label>
+            <input id="rPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+            <label>Initial deposit (₹)</label>
+            <input id="rBal" type="number" min="0" placeholder="5,000">
+            <button class="btn" onclick="register()">Create my account</button>
+          </div>
+          <div class="msg" id="authMsg"></div>
+        </div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>Balance chart</h2>
-      <canvas id="chart" width="640" height="360"></canvas>
-      <p class="muted" id="chartNote">Login to see your balance over transactions.</p>
+    <!-- DASHBOARD VIEW -->
+    <section class="view" id="view-home">
+      <div class="balance-card">
+        <div class="bc-row">
+          <div>
+            <div class="bc-label">Total balance</div>
+            <div class="bc-amount" id="dBal">₹0</div>
+            <div class="bc-sub" id="dName">—</div>
+          </div>
+          <div class="chip"></div>
+        </div>
+        <div class="bc-meta">
+          <div><small>Account number</small><b id="dAcc">—</b></div>
+          <div><small>Account type</small><b>Savings</b></div>
+          <div><small>Status</small><b>Active</b></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action" onclick="go('transfer','deposit')"><div class="ic ic-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></div><b>Deposit</b><span>Add money</span></button>
+        <button class="action" onclick="go('transfer','withdraw')"><div class="ic ic-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></div><b>Withdraw</b><span>Take money out</span></button>
+        <button class="action" onclick="go('transfer','transfer')"><div class="ic ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></div><b>Transfer</b><span>Send to account</span></button>
+        <button class="action" onclick="go('statement')"><div class="ic ic-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg></div><b>Statement</b><span>Full history</span></button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head"><div><h2>Recent transactions</h2><div class="sub">Latest activity on your account</div></div><button class="link-btn" onclick="go('statement')">View all</button></div>
+          <div id="recentTx"></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div><h2>Balance trend</h2><div class="sub">After each transaction</div></div></div>
+            <div id="chart"></div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <h2>Account summary</h2>
+            <div style="margin-top:8px">
+              <div class="stat-row"><span>Total credited</span><b class="pos" id="sumCredit">₹0</b></div>
+              <div class="stat-row"><span>Total debited</span><b class="neg" id="sumDebit">₹0</b></div>
+              <div class="stat-row"><span>Transactions</span><b id="sumCount">0</b></div>
+              <div class="stat-row"><span>Fraud alerts (all accounts)</span><b id="sumAlerts">0</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Mini statement</h2>
-      <div id="stmt"><p class="muted">No transactions yet.</p></div>
+    <!-- PAYMENTS VIEW -->
+    <section class="view" id="view-transfer">
+      <div class="grid">
+        <div class="card">
+          <div class="seg">
+            <button id="segDeposit" onclick="payTab('deposit')">Deposit</button>
+            <button id="segWithdraw" onclick="payTab('withdraw')">Withdraw</button>
+            <button id="segTransfer" onclick="payTab('transfer')">Transfer</button>
+          </div>
+          <div id="toWrap" class="hidden">
+            <label>Receiver account number</label>
+            <input id="tAcc" inputmode="numeric" placeholder="e.g. 1002 (Priya Sharma demo)">
+          </div>
+          <label>Amount (₹)</label>
+          <input id="amt" type="number" min="1" placeholder="1,000">
+          <div class="quick-amt">
+            <button onclick="setAmt(500)">₹500</button><button onclick="setAmt(1000)">₹1,000</button>
+            <button onclick="setAmt(5000)">₹5,000</button><button onclick="setAmt(10000)">₹10,000</button>
+          </div>
+          <button class="btn" id="payBtn" onclick="pay()">Deposit money</button>
+          <div class="msg" id="payMsg"></div>
+        </div>
+        <div class="card">
+          <h2>Your balance</h2>
+          <div class="sub">Available right now</div>
+          <div style="font-size:34px;font-weight:800;letter-spacing:-.02em;margin:16px 0 4px" id="payBal">₹0</div>
+          <div class="sub" id="payAcc">—</div>
+          <div class="stat-row" style="margin-top:14px"><span>Fraud check</span><b>On</b></div>
+          <div class="stat-row"><span>Alert above</span><b>₹50,000</b></div>
+          <div class="stat-row"><span>Alert if over</span><b>80% of balance</b></div>
+        </div>
+      </div>
     </section>
-  </div>
-  <p class="foot">Built by Rahul Kumar · C++ original in this repo (main.cpp) · Demo only — data is stored in your browser localStorage, no real bank or money involved.</p>
+
+    <!-- STATEMENT VIEW -->
+    <section class="view" id="view-statement">
+      <div class="card">
+        <div class="card-head"><div><h2>Mini statement</h2><div class="sub" id="stmtSub">All transactions</div></div></div>
+        <div id="stmt"></div>
+      </div>
+    </section>
+
+    <!-- SEARCH VIEW -->
+    <section class="view" id="view-search">
+      <div class="card" style="max-width:640px">
+        <h2>Search account</h2>
+        <div class="sub">Find an account by number or name. Balances stay hidden.</div>
+        <label>Account number or name</label>
+        <input id="sQ" type="text" placeholder="e.g. 1001 or Rahul" oninput="searchAccounts()" autocomplete="off">
+        <div id="searchOut" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <p class="foot">AdvanceBank — web version of the C++ Advance Banking System by Rahul Kumar.<br>Demo only: data is stored in your browser, no real bank or money is involved.</p>
+  </main>
 </div>
+
 <script>
 const KEY='advanceBankV1';
 let db=JSON.parse(localStorage.getItem(KEY)||'null');
@@ -136,109 +327,162 @@ if(!db){
   ],alerts:0};
   save();
 }
-let current=null;
-function save(){localStorage.setItem(KEY,JSON.stringify(db));renderKpis()}
+let current=null,payMode='deposit';
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function inr(n){return '₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})}
-function renderKpis(){kAccounts.textContent=db.accounts.length;kTx.textContent=db.tx.length;kAlerts.textContent=db.alerts}
-function msg(id,text,ok){const e=document.getElementById(id);e.textContent=text;e.style.display='block';e.className='alert'+(ok?' ok':'')}
-function showAuth(which){
-  loginForm.style.display=which==='login'?'block':'none';
-  regForm.style.display=which==='reg'?'block':'none';
-  searchForm.style.display=which==='search'?'block':'none';
-  tabLogin.classList.toggle('on',which==='login');tabReg.classList.toggle('on',which==='reg');tabSearch.classList.toggle('on',which==='search');
-  authTitle.textContent=which==='login'?'Login':which==='reg'?'Create account':'Search account';
+function isCredit(t){return t.type.startsWith('Deposit')||t.type.startsWith('Transfer from')||t.type.startsWith('Interest')}
+function msg(id,text,kind){const e=$(id);e.textContent=text;e.className='msg '+(kind||'err')}
+function clearMsg(id){$(id).className='msg';$(id).textContent=''}
+
+const TITLES={login:['Welcome to AdvanceBank','Your money, organised beautifully.'],
+ home:['Dashboard','Here is your account at a glance.'],
+ transfer:['Payments','Deposit, withdraw or transfer money.'],
+ statement:['Statement','Your complete transaction history.'],
+ search:['Search account','Find any account in this demo.']};
+function go(view,mode){
+  if(view!=='search'&&view!=='login'&&!current){view='login'}
+  ['login','home','transfer','statement','search'].forEach(v=>$('view-'+v).classList.toggle('on',v===view));
+  document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('on',b.dataset.nav===view||(view==='login'&&b.dataset.nav==='home')));
+  $('pageTitle').textContent=TITLES[view][0];$('pageSub').textContent=TITLES[view][1];
+  if(mode)payTab(mode);
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-function quickLogin(){lAcc.value=1001;lPin.value='1234';login()}
+function authTab(which){
+  $('loginForm').classList.toggle('hidden',which!=='login');
+  $('regForm').classList.toggle('hidden',which!=='reg');
+  $('segLogin').classList.toggle('on',which==='login');
+  $('segReg').classList.toggle('on',which==='reg');
+  clearMsg('authMsg');
+}
+function quickLogin(){$('lAcc').value=1001;$('lPin').value='1234';login()}
 function login(){
-  const a=db.accounts.find(x=>x.accNo==lAcc.value.trim()&&x.pin===lPin.value.trim());
-  if(!a)return msg('authMsg','Invalid account number or PIN.');
-  current=a;msg('authMsg','Login successful. Welcome, '+a.name,true);renderDash();
+  const a=db.accounts.find(x=>x.accNo==$('lAcc').value.trim()&&x.pin===$('lPin').value.trim());
+  if(!a)return msg('authMsg','Invalid account number or PIN. Try the demo account below.');
+  current=a;onLogin();
 }
 function register(){
-  const name=rName.value.trim(),pin=rPin.value.trim(),bal=parseFloat(rBal.value||0);
-  if(!name)return msg('authMsg','Enter your name.');
+  const name=$('rName').value.trim(),pin=$('rPin').value.trim(),bal=parseFloat($('rBal').value||0);
+  if(!name)return msg('authMsg','Please enter your full name.');
   if(!/^\d{4}$/.test(pin))return msg('authMsg','PIN must be exactly 4 digits.');
-  if(isNaN(bal)||bal<0)return msg('authMsg','Initial balance cannot be negative.');
+  if(isNaN(bal)||bal<0)return msg('authMsg','Initial deposit cannot be negative.');
   const accNo=Math.max(...db.accounts.map(a=>a.accNo))+1;
   const a={accNo,name,pin,balance:bal};db.accounts.push(a);
   if(bal>0)db.tx.push({accNo,type:'Deposit',amount:bal,time:new Date().toLocaleString('en-IN')});
-  save();current=a;msg('authMsg','Account created. Your account number is '+accNo,true);renderDash();
+  save();current=a;onLogin();
+  msg('payMsg','Welcome, '+name+'! Your account number is '+accNo+'. Keep your PIN safe.','ok');
 }
-function searchAccounts(){
-  const q=sQ.value.trim().toLowerCase();
-  if(!q){searchOut.innerHTML='';return}
-  const hits=db.accounts.filter(a=>String(a.accNo).includes(q)||a.name.toLowerCase().includes(q));
-  searchOut.innerHTML=hits.length?hits.map(a=>'<div class="row"><span><b>'+a.name+'</b><br><span class="muted">A/C '+a.accNo+'</span></span><span class="muted">Balance hidden</span></div>').join(''):'<p class="muted">No account found.</p>';
+function onLogin(){
+  $('userChip').classList.remove('hidden');$('navLogout').classList.remove('hidden');
+  $('chipName').textContent=current.name;$('chipAcc').textContent='A/C '+current.accNo;
+  $('avatar').textContent=current.name.trim().charAt(0).toUpperCase();
+  renderAll();go('home');
 }
+function logout(){
+  current=null;$('userChip').classList.add('hidden');$('navLogout').classList.add('hidden');
+  $('lPin').value='';go('login');
+}
+function payTab(mode){
+  payMode=mode;
+  ['deposit','withdraw','transfer'].forEach(m=>$('seg'+m[0].toUpperCase()+m.slice(1)).classList.toggle('on',m===mode));
+  $('toWrap').classList.toggle('hidden',mode!=='transfer');
+  $('payBtn').textContent=mode==='deposit'?'Deposit money':mode==='withdraw'?'Withdraw money':'Transfer money';
+  clearMsg('payMsg');
+}
+function setAmt(v){$('amt').value=v}
 function fraudCheck(amount,before){
   const warns=[];
-  if(amount>50000)warns.push('Large transaction (over ₹50,000)');
-  if(before>0&&amount>0.8*before)warns.push('Unusual amount (over 80% of balance)');
+  if(amount>50000)warns.push('large transaction (over ₹50,000)');
+  if(before>0&&amount>0.8*before)warns.push('unusual amount (over 80% of your balance)');
   const recent=db.tx.slice(-5).filter(t=>t.accNo===current.accNo).length;
-  if(recent>=3)warns.push('Frequent recent transactions');
-  if(warns.length){db.alerts++;return '⚠ Fraud alert: '+warns.join(' · ')}
+  if(recent>=3)warns.push('frequent recent transactions');
+  if(warns.length){db.alerts++;return 'Fraud alert: '+warns.join(' · ')+'.'}
   return '';
 }
-function transact(type){
-  if(!current)return;
-  const amount=parseFloat(amt.value);
-  if(!amount||amount<=0)return msg('dashMsg','Enter a valid amount.');
-  if(type==='Withdraw'&&amount>current.balance)return msg('dashMsg','Insufficient balance.');
-  const before=current.balance;
-  current.balance+=type==='Deposit'?amount:-amount;
-  db.tx.push({accNo:current.accNo,type,amount,time:new Date().toLocaleString('en-IN')});
+function pay(){
+  if(!current)return go('login');
+  const amount=parseFloat($('amt').value);
+  if(!amount||amount<=0)return msg('payMsg','Enter a valid amount.');
+  const before=current.balance;let done='';
+  if(payMode==='deposit'){
+    current.balance+=amount;
+    db.tx.push({accNo:current.accNo,type:'Deposit',amount,time:new Date().toLocaleString('en-IN')});
+    done='Deposited '+inr(amount)+' successfully.';
+  }else if(payMode==='withdraw'){
+    if(amount>current.balance)return msg('payMsg','Insufficient balance. You have '+inr(current.balance)+'.');
+    current.balance-=amount;
+    db.tx.push({accNo:current.accNo,type:'Withdraw',amount,time:new Date().toLocaleString('en-IN')});
+    done='Withdrew '+inr(amount)+' successfully.';
+  }else{
+    const to=db.accounts.find(a=>a.accNo==$('tAcc').value.trim());
+    if(!to)return msg('payMsg','Receiver account not found. Try demo account 1002.');
+    if(to.accNo===current.accNo)return msg('payMsg','You cannot transfer to your own account.');
+    if(amount>current.balance)return msg('payMsg','Insufficient balance. You have '+inr(current.balance)+'.');
+    current.balance-=amount;to.balance+=amount;
+    db.tx.push({accNo:current.accNo,type:'Transfer to '+to.accNo,amount,time:new Date().toLocaleString('en-IN')});
+    db.tx.push({accNo:to.accNo,type:'Transfer from '+current.accNo,amount,time:new Date().toLocaleString('en-IN')});
+    done='Transferred '+inr(amount)+' to '+to.name+' (A/C '+to.accNo+').';
+  }
   const warn=fraudCheck(amount,before);save();
-  msg('dashMsg',type+' of '+inr(amount)+' successful.'+(warn?' '+warn:''),!warn);
-  amt.value='';renderDash();
+  msg('payMsg',done+(warn?' '+warn:''),warn?'warn':'ok');
+  $('amt').value='';renderAll();
 }
-function transfer(){
-  if(!current)return;
-  const amount=parseFloat(amt.value),to=db.accounts.find(a=>a.accNo==tAcc.value.trim());
-  if(!amount||amount<=0)return msg('dashMsg','Enter a valid amount above.');
-  if(!to)return msg('dashMsg','Receiver account not found. Try demo account 1002.');
-  if(to.accNo===current.accNo)return msg('dashMsg','Cannot transfer to your own account.');
-  if(amount>current.balance)return msg('dashMsg','Insufficient balance.');
-  const before=current.balance;
-  current.balance-=amount;to.balance+=amount;
-  db.tx.push({accNo:current.accNo,type:'Transfer to '+to.accNo,amount,time:new Date().toLocaleString('en-IN')});
-  db.tx.push({accNo:to.accNo,type:'Transfer from '+current.accNo,amount,time:new Date().toLocaleString('en-IN')});
-  const warn=fraudCheck(amount,before);save();
-  msg('dashMsg','Transferred '+inr(amount)+' to '+to.name+'.'+(warn?' '+warn:''),!warn);
-  amt.value='';renderDash();
+function searchAccounts(){
+  const q=$('sQ').value.trim().toLowerCase(),out=$('searchOut');
+  if(!q){out.innerHTML='';return}
+  const hits=db.accounts.filter(a=>String(a.accNo).includes(q)||a.name.toLowerCase().includes(q));
+  out.innerHTML=hits.length?hits.map(a=>
+    '<div class="search-hit"><div style="display:flex;gap:12px;align-items:center"><div class="avatar" style="width:38px;height:38px;font-size:14px">'+a.name.trim().charAt(0).toUpperCase()+'</div><div><b style="font-size:14.5px">'+a.name+'</b><div style="font-size:12.5px;color:var(--muted)">Account '+a.accNo+' · Savings</div></div></div><span style="font-size:12.5px;color:var(--muted);font-weight:600">Balance hidden</span></div>'
+  ).join(''):'<div class="empty">No account found for “'+q+'”.</div>';
 }
-function logout(){current=null;dash.style.display='none';dashEmpty.style.display='block';stmt.innerHTML='<p class="muted">Login to see your statement.</p>';drawChart([])}
-function renderDash(){
+const ICONS={
+ credit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>',
+ debit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
+ transfer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>'};
+function txRow(t){
+  const credit=isCredit(t),isTr=t.type.startsWith('Transfer');
+  const ic=isTr?ICONS.transfer:credit?ICONS.credit:ICONS.debit;
+  const bg=isTr?'background:#EFF6FF;color:#2563EB':credit?'background:#ECFDF5;color:#059669':'background:#FEF2F2;color:#DC2626';
+  return '<div class="tx"><div class="tx-ic" style="'+bg+'">'+ic+'</div><div class="tx-main"><b>'+t.type+'</b><span>'+t.time+'</span></div><div class="tx-amt '+(credit?'pos':'neg')+'">'+(credit?'+':'−')+inr(t.amount)+'<small>'+(credit?'CREDIT':'DEBIT')+'</small></div></div>';
+}
+function renderAll(){
   if(!current)return;
-  dashEmpty.style.display='none';dash.style.display='block';
-  dName.textContent=current.name;dBal.textContent=inr(current.balance);dAcc.textContent='Account No: '+current.accNo;
-  const mine=db.tx.filter(t=>t.accNo===current.accNo).slice(-8).reverse();
-  stmt.innerHTML=mine.length?mine.map(t=>{
-    const credit=t.type.startsWith('Deposit')||t.type.startsWith('Transfer from');
-    return '<div class="row"><span><b>'+t.type+'</b><br><span class="muted">'+t.time+'</span></span><span class="'+(credit?'pos':'neg')+'">'+(credit?'+':'−')+inr(t.amount)+'</span></div>';
-  }).join(''):'<p class="muted">No transactions yet.</p>';
-  // rebuild balance history backwards from current balance
+  $('dBal').textContent=inr(current.balance);
+  $('dName').textContent=current.name;
+  $('dAcc').textContent=current.accNo;
+  $('payBal').textContent=inr(current.balance);
+  $('payAcc').textContent=current.name+' · A/C '+current.accNo;
+  const mine=db.tx.filter(t=>t.accNo===current.accNo);
+  $('recentTx').innerHTML=mine.length?mine.slice(-5).reverse().map(txRow).join(''):'<div class="empty">No transactions yet.<br>Make your first deposit.</div>';
+  $('stmt').innerHTML=mine.length?mine.slice().reverse().map(txRow).join(''):'<div class="empty">No transactions yet.</div>';
+  $('stmtSub').textContent=current.name+' · Account '+current.accNo+' · '+mine.length+' transactions';
+  $('sumCredit').textContent='+'+inr(mine.filter(isCredit).reduce((s,t)=>s+t.amount,0));
+  $('sumDebit').textContent='−'+inr(mine.filter(t=>!isCredit(t)).reduce((s,t)=>s+t.amount,0));
+  $('sumCount').textContent=mine.length;
+  $('sumAlerts').textContent=db.alerts;
+  drawChart(mine);
+}
+function drawChart(mine){
   let bal=current.balance;const points=[bal];
-  db.tx.filter(t=>t.accNo===current.accNo).slice().reverse().forEach(t=>{
-    const credit=t.type.startsWith('Deposit')||t.type.startsWith('Transfer from');
-    bal+=credit?-t.amount:t.amount;points.unshift(Math.max(bal,0));
-  });
-  drawChart(points);
+  mine.slice().reverse().forEach(t=>{bal+=isCredit(t)?-t.amount:t.amount;points.unshift(Math.max(bal,0))});
+  const el=$('chart');
+  if(points.length<2){el.innerHTML='<div class="empty">Make a transaction to see your trend.</div>';return}
+  const W=560,H=210,P=18,max=Math.max(...points)*1.12||1;
+  const X=i=>P+(W-2*P)*i/(points.length-1),Y=v=>H-26-(H-58)*v/max;
+  const line=points.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const area=line+' L'+X(points.length-1)+' '+(H-26)+' L'+X(0)+' '+(H-26)+' Z';
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto">'
+    +'<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563EB" stop-opacity=".28"/><stop offset="1" stop-color="#2563EB" stop-opacity="0"/></linearGradient></defs>'
+    +[0.25,0.55,0.85].map(f=>'<line x1="'+P+'" x2="'+(W-P)+'" y1="'+(H*f)+'" y2="'+(H*f)+'" stroke="#EEF2F7" stroke-width="1"/>').join('')
+    +'<path d="'+area+'" fill="url(#cg)"/><path d="'+line+'" fill="none" stroke="#2563EB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    +points.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(i===points.length-1?5.5:3.5)+'" fill="#fff" stroke="#2563EB" stroke-width="2.5"/>').join('')
+    +'<text x="'+P+'" y="18" font-family="Inter" font-size="14" font-weight="700" fill="#0B1F3A">'+inr(points[points.length-1])+'</text></svg>';
 }
-function drawChart(points){
-  const c=document.getElementById('chart'),x=c.getContext('2d');
-  x.clearRect(0,0,c.width,c.height);
-  if(points.length<2){chartNote.textContent='Login to see your balance over transactions.';return}
-  chartNote.textContent='Balance after each transaction.';
-  const max=Math.max(...points)*1.15||1,min=0,W=c.width,H=c.height,P=36;
-  x.strokeStyle='#D5E1EC';x.lineWidth=1;
-  for(let i=0;i<4;i++){const y=P+(H-2*P)*i/3;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke()}
-  x.beginPath();
-  points.forEach((v,i)=>{const px=P+(W-2*P)*i/(points.length-1),py=H-P-(H-2*P)*(v-min)/(max-min);i?x.lineTo(px,py):x.moveTo(px,py)});
-  x.strokeStyle='#0E7C6B';x.lineWidth=4;x.lineJoin='round';x.stroke();
-  points.forEach((v,i)=>{const px=P+(W-2*P)*i/(points.length-1),py=H-P-(H-2*P)*(v-min)/(max-min);x.beginPath();x.arc(px,py,6,0,7);x.fillStyle='#0A2540';x.fill()});
-  x.fillStyle='#5B7186';x.font='600 20px Inter';x.fillText(inr(points[points.length-1]),P,26);
-}
-renderKpis();drawChart([]);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if($('view-login').classList.contains('on')){ $('regForm').classList.contains('hidden')?login():register(); }
+  else if($('view-transfer').classList.contains('on'))pay();
+});
 </script>
 </body>
 </html>
