@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advance Banking System — Live Demo</title>
+<meta name="description" content="Interactive web demo of Rahul Kumar's C++ Advance Banking System: create account, PIN login, deposit, withdraw, transfer, statement, fraud alerts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#F2F6FA;color:#0E2233;min-height:100vh}
+.top{background:#0A2540;color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo{font-weight:900;font-size:20px}.logo span{color:#2DD4BF}
+.demo{background:#F59E0B;color:#111;font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 18px 50px}
+.hero{background:linear-gradient(120deg,#0A2540,#0E5A5A);color:#fff;border-radius:24px;padding:34px 30px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.hero h1{font-size:34px;line-height:1.12;font-weight:900}
+.hero p{color:#C7E8E2;margin-top:10px;max-width:560px;font-size:15.5px}
+.card{background:#fff;border:1px solid #DCE6EF;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(10,37,64,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:18px}
+h2{font-size:18px;margin-bottom:14px}
+label{font-size:12.5px;font-weight:700;color:#5B7186;display:block;margin:12px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1.5px solid #D5E1EC;border-radius:12px;font:inherit;font-size:14.5px;background:#FBFDFE}
+input:focus{outline:2px solid #0E7C6B;border-color:transparent}
+.btn{background:#0E7C6B;color:#fff;border:0;font-weight:800;padding:13px 20px;border-radius:999px;cursor:pointer;font:inherit;width:100%;margin-top:16px}
+.btn:hover{background:#0A6355}.btn.alt{background:#0A2540}.btn.ghost{background:#EAF2F8;color:#0A2540}
+.balance{font-size:40px;font-weight:900;color:#0A2540}
+.muted{color:#6B8095;font-size:13.5px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #EEF3F8;font-size:14px}
+.pos{color:#0E7C6B;font-weight:800}.neg{color:#DC2626;font-weight:800}
+.alert{background:#FFF7E6;border:1px solid #F5C66B;color:#7A4A00;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:12px;display:none}
+.ok{background:#E7F7F2;border-color:#8FD8C4;color:#075E4D}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tab{padding:8px 16px;border-radius:999px;border:1.5px solid #D5E1EC;background:#fff;font-weight:700;cursor:pointer;font:inherit;font-size:13.5px}
+.tab.on{background:#0A2540;color:#fff;border-color:#0A2540}
+canvas{width:100%;height:180px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.kpi{background:#fff;border:1px solid #DCE6EF;border-radius:16px;padding:16px}
+.kpi b{font-size:22px;display:block;color:#0A2540}
+.foot{text-align:center;color:#7A8FA3;font-size:13px;margin-top:28px}
+@media(max-width:640px){.hero h1{font-size:27px}.balance{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">Advance<span>Bank</span></div><span class="demo">DEMO — no real money / bank</span></div>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Banking, right in your browser.</h1>
+      <p>Interactive web version of my C++ Advance Banking System — create an account, log in with PIN, deposit, withdraw, transfer, see your statement, with rule-based fraud alerts.</p>
+    </div>
+    <div class="card" style="min-width:260px">
+      <div class="muted">Try instantly — demo account</div>
+      <div style="font-weight:800;margin-top:6px">Account: 1001 · PIN: 1234</div>
+      <button class="btn" onclick="quickLogin()">Open demo account →</button>
+    </div>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><b id="kAccounts">0</b><span class="muted">Accounts (this browser)</span></div>
+    <div class="kpi"><b id="kTx">0</b><span class="muted">Transactions</span></div>
+    <div class="kpi"><b id="kAlerts">0</b><span class="muted">Fraud alerts</span></div>
+    <div class="kpi"><b>localStorage</b><span class="muted">Data stays on your device</span></div>
+  </div>
+
+  <div class="grid">
+    <section class="card" id="authCard">
+      <h2 id="authTitle">Login</h2>
+      <div class="tabs">
+        <button class="tab on" id="tabLogin" onclick="showAuth('login')">Login</button>
+        <button class="tab" id="tabReg" onclick="showAuth('reg')">Create account</button>
+        <button class="tab" id="tabSearch" onclick="showAuth('search')">Search account</button>
+      </div>
+      <div id="loginForm">
+        <label>Account number</label><input id="lAcc" inputmode="numeric" placeholder="1001">
+        <label>PIN</label><input id="lPin" type="password" inputmode="numeric" placeholder="1234">
+        <button class="btn" onclick="login()">Login</button>
+      </div>
+      <div id="regForm" style="display:none">
+        <label>Full name</label><input id="rName" placeholder="Your name">
+        <label>Set 4-digit PIN</label><input id="rPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+        <label>Initial balance (₹)</label><input id="rBal" type="number" min="0" placeholder="5000">
+        <button class="btn" onclick="register()">Create account</button>
+      </div>
+      <div id="searchForm" style="display:none">
+        <label>Search by account no. or name</label><input id="sQ" placeholder="e.g. 1001 or Rahul" oninput="searchAccounts()">
+        <div id="searchOut" style="margin-top:10px"></div>
+      </div>
+      <div class="alert" id="authMsg"></div>
+    </section>
+
+    <section class="card" id="dashCard">
+      <h2>Account dashboard</h2>
+      <div id="dashEmpty" class="muted">Login to see balance, transfer money and view your statement. Demo account is prefilled above.</div>
+      <div id="dash" style="display:none">
+        <div class="muted" id="dName"></div>
+        <div class="balance" id="dBal">₹0</div>
+        <div class="muted" id="dAcc"></div>
+        <label>Amount (₹)</label><input id="amt" type="number" min="1" placeholder="1000">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn" onclick="transact('Deposit')">Deposit</button>
+          <button class="btn alt" onclick="transact('Withdraw')">Withdraw</button>
+        </div>
+        <label>Transfer to account no.</label><input id="tAcc" inputmode="numeric" placeholder="e.g. 1002">
+        <button class="btn ghost" onclick="transfer()">Transfer amount above →</button>
+        <div class="alert" id="dashMsg"></div>
+        <button class="btn ghost" onclick="logout()">Logout</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Balance chart</h2>
+      <canvas id="chart" width="640" height="360"></canvas>
+      <p class="muted" id="chartNote">Login to see your balance over transactions.</p>
+    </section>
+
+    <section class="card">
+      <h2>Mini statement</h2>
+      <div id="stmt"><p class="muted">No transactions yet.</p></div>
+    </section>
+  </div>
+  <p class="foot">Built by Rahul Kumar · C++ original in this repo (main.cpp) · Demo only — data is stored in your browser localStorage, no real bank or money involved.</p>
+</div>
+<script>
+const KEY='advanceBankV1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!db){
+  db={accounts:[
+    {accNo:1001,name:'Rahul Kumar (Demo)',pin:'1234',balance:24500},
+    {accNo:1002,name:'Priya Sharma (Demo)',pin:'4321',balance:18000}
+  ],tx:[
+    {accNo:1001,type:'Deposit',amount:20000,time:new Date(Date.now()-864e5*3).toLocaleString('en-IN')},
+    {accNo:1001,type:'Withdraw',amount:1500,time:new Date(Date.now()-864e5*2).toLocaleString('en-IN')},
+    {accNo:1001,type:'Deposit',amount:6000,time:new Date(Date.now()-864e5).toLocaleString('en-IN')}
+  ],alerts:0};
+  save();
+}
+let current=null;
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderKpis()}
+function inr(n){return '₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function renderKpis(){kAccounts.textContent=db.accounts.length;kTx.textContent=db.tx.length;kAlerts.textContent=db.alerts}
+function msg(id,text,ok){const e=document.getElementById(id);e.textContent=text;e.style.display='block';e.className='alert'+(ok?' ok':'')}
+function showAuth(which){
+  loginForm.style.display=which==='login'?'block':'none';
+  regForm.style.display=which==='reg'?'block':'none';
+  searchForm.style.display=which==='search'?'block':'none';
+  tabLogin.classList.toggle('on',which==='login');tabReg.classList.toggle('on',which==='reg');tabSearch.classList.toggle('on',which==='search');
+  authTitle.textContent=which==='login'?'Login':which==='reg'?'Create account':'Search account';
+}
+function quickLogin(){lAcc.value=1001;lPin.value='1234';login()}
+function login(){
+  const a=db.accounts.find(x=>x.accNo==lAcc.value.trim()&&x.pin===lPin.value.trim());
+  if(!a)return msg('authMsg','Invalid account number or PIN.');
+  current=a;msg('authMsg','Login successful. Welcome, '+a.name,true);renderDash();
+}
+function register(){
+  const name=rName.value.trim(),pin=rPin.value.trim(),bal=parseFloat(rBal.value||0);
+  if(!name)return msg('authMsg','Enter your name.');
+  if(!/^\d{4}$/.test(pin))return msg('authMsg','PIN must be exactly 4 digits.');
+  if(isNaN(bal)||bal<0)return msg('authMsg','Initial balance cannot be negative.');
+  const accNo=Math.max(...db.accounts.map(a=>a.accNo))+1;
+  const a={accNo,name,pin,balance:bal};db.accounts.push(a);
+  if(bal>0)db.tx.push({accNo,type:'Deposit',amount:bal,time:new Date().toLocaleString('en-IN')});
+  save();current=a;msg('authMsg','Account created. Your account number is '+accNo,true);renderDash();
+}
+function searchAccounts(){
+  const q=sQ.value.trim().toLowerCase();
+  if(!q){searchOut.innerHTML='';return}
+  const hits=db.accounts.filter(a=>String(a.accNo).includes(q)||a.name.toLowerCase().includes(q));
+  searchOut.innerHTML=hits.length?hits.map(a=>'<div class="row"><span><b>'+a.name+'</b><br><span class="muted">A/C '+a.accNo+'</span></span><span class="muted">Balance hidden</span></div>').join(''):'<p class="muted">No account found.</p>';
+}
+function fraudCheck(amount,before){
+  const warns=[];
+  if(amount>50000)warns.push('Large transaction (over ₹50,000)');
+  if(before>0&&amount>0.8*before)warns.push('Unusual amount (over 80% of balance)');
+  const recent=db.tx.slice(-5).filter(t=>t.accNo===current.accNo).length;
+  if(recent>=3)warns.push('Frequent recent transactions');
+  if(warns.length){db.alerts++;return '⚠ Fraud alert: '+warns.join(' · ')}
+  return '';
+}
+function transact(type){
+  if(!current)return;
+  const amount=parseFloat(amt.value);
+  if(!amount||amount<=0)return msg('dashMsg','Enter a valid amount.');
+  if(type==='Withdraw'&&amount>current.balance)return msg('dashMsg','Insufficient balance.');
+  const before=current.balance;
+  current.balance+=type==='Deposit'?amount:-amount;
+  db.tx.push({accNo:current.accNo,type,amount,time:new Date().toLocaleString('en-IN')});
+  const warn=fraudCheck(amount,before);save();
+  msg('dashMsg',type+' of '+inr(amount)+' successful.'+(warn?' '+warn:''),!warn);
+  amt.value='';renderDash();
+}
+function transfer(){
+  if(!current)return;
+  const amount=parseFloat(amt.value),to=db.accounts.find(a=>a.accNo==tAcc.value.trim());
+  if(!amount||amount<=0)return msg('dashMsg','Enter a valid amount above.');
+  if(!to)return msg('dashMsg','Receiver account not found. Try demo account 1002.');
+  if(to.accNo===current.accNo)return msg('dashMsg','Cannot transfer to your own account.');
+  if(amount>current.balance)return msg('dashMsg','Insufficient balance.');
+  const before=current.balance;
+  current.balance-=amount;to.balance+=amount;
+  db.tx.push({accNo:current.accNo,type:'Transfer to '+to.accNo,amount,time:new Date().toLocaleString('en-IN')});
+  db.tx.push({accNo:to.accNo,type:'Transfer from '+current.accNo,amount,time:new Date().toLocaleString('en-IN')});
+  const warn=fraudCheck(amount,before);save();
+  msg('dashMsg','Transferred '+inr(amount)+' to '+to.name+'.'+(warn?' '+warn:''),!warn);
+  amt.value='';renderDash();
+}
+function logout(){current=null;dash.style.display='none';dashEmpty.style.display='block';stmt.innerHTML='<p class="muted">Login to see your statement.</p>';drawChart([])}
+function renderDash(){
+  if(!current)return;
+  dashEmpty.style.display='none';dash.style.display='block';
+  dName.textContent=current.name;dBal.textContent=inr(current.balance);dAcc.textContent='Account No: '+current.accNo;
+  const mine=db.tx.filter(t=>t.accNo===current.accNo).slice(-8).reverse();
+  stmt.innerHTML=mine.length?mine.map(t=>{
+    const credit=t.type.startsWith('Deposit')||t.type.startsWith('Transfer from');
+    return '<div class="row"><span><b>'+t.type+'</b><br><span class="muted">'+t.time+'</span></span><span class="'+(credit?'pos':'neg')+'">'+(credit?'+':'−')+inr(t.amount)+'</span></div>';
+  }).join(''):'<p class="muted">No transactions yet.</p>';
+  // rebuild balance history backwards from current balance
+  let bal=current.balance;const points=[bal];
+  db.tx.filter(t=>t.accNo===current.accNo).slice().reverse().forEach(t=>{
+    const credit=t.type.startsWith('Deposit')||t.type.startsWith('Transfer from');
+    bal+=credit?-t.amount:t.amount;points.unshift(Math.max(bal,0));
+  });
+  drawChart(points);
+}
+function drawChart(points){
+  const c=document.getElementById('chart'),x=c.getContext('2d');
+  x.clearRect(0,0,c.width,c.height);
+  if(points.length<2){chartNote.textContent='Login to see your balance over transactions.';return}
+  chartNote.textContent='Balance after each transaction.';
+  const max=Math.max(...points)*1.15||1,min=0,W=c.width,H=c.height,P=36;
+  x.strokeStyle='#D5E1EC';x.lineWidth=1;
+  for(let i=0;i<4;i++){const y=P+(H-2*P)*i/3;x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke()}
+  x.beginPath();
+  points.forEach((v,i)=>{const px=P+(W-2*P)*i/(points.length-1),py=H-P-(H-2*P)*(v-min)/(max-min);i?x.lineTo(px,py):x.moveTo(px,py)});
+  x.strokeStyle='#0E7C6B';x.lineWidth=4;x.lineJoin='round';x.stroke();
+  points.forEach((v,i)=>{const px=P+(W-2*P)*i/(points.length-1),py=H-P-(H-2*P)*(v-min)/(max-min);x.beginPath();x.arc(px,py,6,0,7);x.fillStyle='#0A2540';x.fill()});
+  x.fillStyle='#5B7186';x.font='600 20px Inter';x.fillText(inr(points[points.length-1]),P,26);
+}
+renderKpis();drawChart([]);
+</script>
+</body>
+</html>
