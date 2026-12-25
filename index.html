@@ -455,7 +455,7 @@ if(!db){
   ],tx,alerts:0};
   save();
 }
-let current=null,payMode='deposit',balHidden=false,chartKind='earn';
+let current=null,serverSession=false,payMode='deposit',balHidden=false,chartKind='earn';
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 function inr(n){return '₹'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -495,10 +495,10 @@ async function login(){
       current={accNo:r.account.accountNumber,name:r.user.name,pin,balance:r.account.balance,
         custId:r.user.customerId||'',card:r.account.cardLast4||acc.slice(-4),
         type:(r.account.type||'savings').replace(/^./,c=>c.toUpperCase())};
-      await syncFromServer();onLogin();toast('Connected to bank server');return;
+      serverSession=true;await syncFromServer();onLogin();toast('Connected to bank server');return;
     }catch(e){
       const local=db.accounts.find(x=>x.accNo===acc&&x.pin===pin);
-      if(local){current=local;onLogin();toast('Demo mode — server waking up, demo account khul gaya');return;}
+      if(local){serverSession=false;current=local;onLogin();toast('Demo mode — server waking up, demo account khul gaya');return;}
       return msg('authMsg',e.message);
     }
   }
@@ -547,7 +547,7 @@ function onLogin(){
   renderAll(true);go('home');
 }
 function logout(){
-  current=null;
+  current=null;serverSession=false;
   ['avatar','balLine','copyChip','navLogout'].forEach(i=>$(i).classList.add('hidden'));
   $('greetSub').textContent='Welcome back';
   $('greetTitle').innerHTML=greetWord()+' <span class="wave">👋</span>';
@@ -598,7 +598,7 @@ async function pay(){
   if(!current)return go('login');
   const amount=parseFloat($('amt').value);
   if(!amount||amount<=0)return msg('payMsg','Enter a valid amount.');
-  if(window.AdvanceBankAPI&&AdvanceBankAPI.connected){
+  if(serverSession&&window.AdvanceBankAPI&&AdvanceBankAPI.connected){
     try{
       let r;
       if(payMode==='deposit')r=await AdvanceBankAPI.deposit(amount);
