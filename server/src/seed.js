@@ -8,6 +8,7 @@ async function upsertCustomer({ name, email, password, accountNumber, pin, balan
   let user = await User.findOne({ email });
   if (!user) user = await User.create({ name, email, customerId, passwordHash: await bcrypt.hash(password, 10) });
   let account = await Account.findOne({ accountNumber });
+  if (account) { account.pinHash = await bcrypt.hash(pin, 10); account.status='active'; await account.save(); }
   if (!account) {
     account = await Account.create({ accountNumber, owner: user._id, balance, cardLast4, pinHash: await bcrypt.hash(pin, 10) });
     for (const t of txns) await Transaction.create({ account: account._id, ...t, reference: t.reference || ('SEED' + crypto.randomBytes(4).toString('hex').toUpperCase()) });
@@ -15,9 +16,11 @@ async function upsertCustomer({ name, email, password, accountNumber, pin, balan
   return { user, account };
 }
 
-async function seed() {
-  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required (see .env.example)');
-  await mongoose.connect(process.env.MONGODB_URI);
+async function seed(connect=true) {
+  if (connect) {
+    if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required (see .env.example)');
+    await mongoose.connect(process.env.MONGODB_URI);
+  }
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@advancebank.in';
   let adminPassword = process.env.ADMIN_PASSWORD;
   if (!adminPassword) { adminPassword = crypto.randomBytes(12).toString('base64url'); console.log('Generated ADMIN_PASSWORD (save it now):', adminPassword); }
@@ -35,7 +38,7 @@ async function seed() {
   await upsertCustomer({ name: 'Priya Sharma', email: 'priya.demo@advancebank.in', password: 'Demo@1234', accountNumber: '501098765432', pin: '4321', balance: 38450, cardLast4: '4321', customerId: 'CUST100235',
     txns: [{ type: 'deposit', amount: 38450, balanceAfter: 38450, narration: 'Account opening deposit' }] });
   console.log('Seed done. Demo customer: A/C 501002345678 PIN 1234');
-  await mongoose.disconnect();
+  if (connect) await mongoose.disconnect();
 }
 if (require.main === module) seed().catch((e) => { console.error(e); process.exit(1); });
 module.exports = { seed };

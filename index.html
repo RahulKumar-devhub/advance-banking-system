@@ -759,5 +759,28 @@ window.addEventListener('load',()=>{
   gsap.to('#cardStack .back2',{y:-5,duration:3.1,yoyo:true,repeat:-1,ease:'sine.inOut',delay:.4});
 });
 </script>
+
+<style>
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1.5deg)}}
+@keyframes shine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes popin{from{opacity:0;transform:translateY(34px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(255,51,85,.45)}100%{box-shadow:0 0 0 18px rgba(255,51,85,0)}}
+#frontCard{animation:floaty 5s ease-in-out infinite;background-size:220% 220%!important}
+.bigbtn,.btn-primary{background-size:220% 220%!important;animation:shine 3.5s ease infinite,pulse-ring 1.8s ease-out infinite}
+.card,.panel,.gcard{animation:popin .7s cubic-bezier(.2,.9,.3,1.2) both}
+.ticker-wrap{overflow:hidden;background:#111;color:#fff;padding:9px 0;font-weight:700;font-size:13px;letter-spacing:.04em}
+.ticker{display:flex;gap:48px;white-space:nowrap;width:max-content;animation:ticker 18s linear infinite}
+.ticker span b{color:#FF8A3D}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const t=document.createElement('div');t.className='ticker-wrap';
+ t.innerHTML='<div class="ticker">'+('<span>🏦 Advance Banking System</span><span>Demo A/C <b>5010 0234 5678</b> · PIN <b>1234</b></span><span>Deposit · Withdraw · Transfer · Statement</span><span>C++ OOP + Node.js + MongoDB</span>').repeat(2)+'</div>';
+ document.body.prepend(t);
+ if(window.gsap){gsap.to('#frontCard',{rotationY:10,duration:2.2,yoyo:true,repeat:-1,ease:'sine.inOut',transformPerspective:900});
+ gsap.from('.ticker-wrap',{y:-40,opacity:0,duration:.6,ease:'power3.out'});}
+});
+</script>
 </body>
 </html>
