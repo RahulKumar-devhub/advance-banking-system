@@ -496,7 +496,11 @@ async function login(){
         custId:r.user.customerId||'',card:r.account.cardLast4||acc.slice(-4),
         type:(r.account.type||'savings').replace(/^./,c=>c.toUpperCase())};
       await syncFromServer();onLogin();toast('Connected to bank server');return;
-    }catch(e){return msg('authMsg',e.message)}
+    }catch(e){
+      const local=db.accounts.find(x=>x.accNo===acc&&x.pin===pin);
+      if(local){current=local;onLogin();toast('Demo mode — server waking up, demo account khul gaya');return;}
+      return msg('authMsg',e.message);
+    }
   }
   const a=db.accounts.find(x=>x.accNo===acc&&x.pin===pin);
   if(!a)return msg('authMsg','Invalid account number or PIN. Try the demo account below.');
@@ -780,6 +784,27 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.body.prepend(t);
  if(window.gsap){gsap.to('#frontCard',{rotationY:10,duration:2.2,yoyo:true,repeat:-1,ease:'sine.inOut',transformPerspective:900});
  gsap.from('.ticker-wrap',{y:-40,opacity:0,duration:.6,ease:'power3.out'});}
+});
+</script>
+
+<style>
+@keyframes orbmove{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,-50px) scale(1.25)}}
+@keyframes barwave{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.login-hero::before{animation:orbmove 7s ease-in-out infinite}
+.login-hero::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#FF8A3D,transparent 65%);opacity:.55;right:-60px;bottom:-80px;animation:orbmove 9s ease-in-out infinite reverse}
+#bars .bar{transform-origin:bottom;animation:barwave 2.4s ease-in-out infinite}
+#bars .bar:nth-child(2n){animation-delay:.35s}#bars .bar:nth-child(3n){animation-delay:.7s}
+.person .ring:hover{transform:scale(1.14) rotate(-5deg)}
+.pill:hover,.btn:hover{transform:translateY(-3px) scale(1.02)}
+input:focus{transform:scale(1.015);box-shadow:0 0 0 5px rgba(255,51,85,.16)}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ if(window.gsap){
+  gsap.from('.login-hero h2',{opacity:0,x:-50,duration:.9,ease:'power3.out'});
+  gsap.from('.login-hero p',{opacity:0,y:26,duration:.8,delay:.25,ease:'power3.out'});
+  gsap.to('.login-hero',{backgroundPosition:'100% 50%',duration:5,yoyo:true,repeat:-1,ease:'sine.inOut'});
+ }
 });
 </script>
 </body>
